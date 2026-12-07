@@ -1,0 +1,7 @@
+# Relatorios gerados e config com caminhos reais da rede nao vao pro git
+relatorios/
+config.json
+
+# Exports e planilhas com dados reais (clientes, nomes, caminhos internos)
+*.csv
+*.xlsx

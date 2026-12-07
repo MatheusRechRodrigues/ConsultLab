@@ -1,0 +1,9 @@
+{
+  "_comentario": "Copie para config.json e ajuste. Use caminhos UNC (\\\\servidor\\share) ou unidades mapeadas (Z:\\).",
+  "paths": [
+    "\\\\servidor\\compartilhamento",
+    "\\\\servidor\\fiscal",
+    "Z:\\"
+  ],
+  "limiteAlerta": 1000
+}
