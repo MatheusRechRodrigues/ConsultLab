@@ -6,6 +6,13 @@
     na tela e mova. Por seguranca comeca em SIMULACAO (nada e movido); marque
     "Executar de verdade" para mover. Nomes repetidos sao sobrescritos.
 
+    v3: por padrao TODOS os XML da origem vao soltos (sem subpastas) para
+    <Destino>\<Pasta no destino>. Ex.: origem PERFETTO - GRUPO -> tudo junto
+    em <Destino>\PERFETTO - GRUPO.
+    Marcando "Uma pasta por subpasta da origem", cada pasta de 1o nivel da
+    origem vira uma pasta no destino (ex.: origem TESTE DOS XML DE PASTAS ->
+    <Destino>\PERFETTO - GRUPO, <Destino>\ORDETECH...), tudo solto dentro.
+
 .NOTES
     powershell -ExecutionPolicy Bypass -STA -File .\Move-Xml-GUI.ps1
 #>
@@ -39,7 +46,17 @@ function Log-Erro($ex) {
 # Logica (roda num runspace para nao travar a UI)
 # ===========================================================================
 $MoveScript = {
-    param([string]$Origem, [string]$Destino, [string]$Empresa, [bool]$Executar, [int]$Limite, [string]$LogDir)
+    param([string]$Origem, [string]$Destino, [string]$Empresa, [bool]$Executar, [int]$Limite, [string]$LogDir, [bool]$PorSubpasta)
+
+    # 1a subpasta da origem onde o arquivo esta ('' = arquivo solto na raiz da origem)
+    function Get-PrimeiroNivel([string]$Raiz, [string]$Arquivo) {
+        $raizT = $Raiz.TrimEnd('\')
+        $dir = [System.IO.Path]::GetDirectoryName($Arquivo)
+        if ($dir.Length -le $raizT.Length) { return '' }
+        $rel = $dir.Substring($raizT.Length).Trim('\')
+        if (-not $rel) { return '' }
+        return $rel.Split('\')[0]
+    }
 
     $movidos   = New-Object System.Collections.Generic.List[object]
     $problemas = New-Object System.Collections.Generic.List[object]
@@ -59,22 +76,26 @@ $MoveScript = {
     }
     if ($Limite -gt 0 -and $xmls.Count -gt $Limite) { $xmls = $xmls.GetRange(0, $Limite) }
 
-    $destCriado = $false
+    $pastasCriadas = @{}; $porEmpresa = @{}
     foreach ($src in $xmls) {
         $nome = [System.IO.Path]::GetFileName($src)
-        $dst  = Join-Path $destEmpresa $nome
+        $sub  = if ($PorSubpasta) { Get-PrimeiroNivel -Raiz $Origem -Arquivo $src } else { '' }
+        $destPasta = if ($sub) { Join-Path $Destino $sub } else { $destEmpresa }
+        $dst  = Join-Path $destPasta $nome
         $jaExiste = Test-Path -LiteralPath $dst
         try { $len = (New-Object System.IO.FileInfo($src)).Length } catch { $len = 0 }
 
         if ($Executar) {
             try {
-                if (-not $destCriado) { if (-not (Test-Path -LiteralPath $destEmpresa)) { New-Item -ItemType Directory -Path $destEmpresa -Force | Out-Null }; $destCriado = $true }
+                if (-not $pastasCriadas.ContainsKey($destPasta)) { if (-not (Test-Path -LiteralPath $destPasta)) { New-Item -ItemType Directory -Path $destPasta -Force | Out-Null }; $pastasCriadas[$destPasta] = $true }
                 Move-Item -LiteralPath $src -Destination $dst -Force
             } catch { $problemas.Add([pscustomobject]@{ Caminho=$src; Motivo="Falha ao mover: $($_.Exception.Message)" }); continue }
         }
         if ($jaExiste) { $sobrescritos++ }
         $totalBytes += $len
-        $movidos.Add([pscustomobject]@{ Arquivo=$nome; Sobrescrito=$(if($jaExiste){'SIM'}else{''}); Origem=$src; Destino=$dst; TamanhoBytes=$len })
+        $chaveEmp = if ($sub) { $sub } else { $Empresa }
+        $porEmpresa[$chaveEmp] = 1 + [int]$porEmpresa[$chaveEmp]
+        $movidos.Add([pscustomobject]@{ Arquivo=$nome; Empresa=$chaveEmp; Sobrescrito=$(if($jaExiste){'SIM'}else{''}); Origem=$src; Destino=$dst; TamanhoBytes=$len })
     }
 
     # log
@@ -85,13 +106,14 @@ $MoveScript = {
         $tag = if ($Executar) { 'executado' } else { 'simulacao' }
         $slug = ($Empresa -replace '[^\w\-]', '_')
         $logPath = Join-Path $LogDir ("mover_${slug}_${tag}_$stamp.csv")
-        if ($movidos.Count -gt 0) { $movidos | Select-Object Arquivo, Sobrescrito, Origem, Destino, TamanhoBytes | Export-Csv -LiteralPath $logPath -NoTypeInformation -Encoding UTF8 }
+        if ($movidos.Count -gt 0) { $movidos | Select-Object Arquivo, Empresa, Sobrescrito, Origem, Destino, TamanhoBytes | Export-Csv -LiteralPath $logPath -NoTypeInformation -Encoding UTF8 }
         if ($problemas.Count -gt 0) { $problemas | ForEach-Object { "{0}`t{1}" -f $_.Caminho, $_.Motivo } | Set-Content -LiteralPath (Join-Path $LogDir ("problemas_${slug}_$stamp.txt")) -Encoding UTF8 }
     } catch { }
 
     [pscustomobject]@{
         Rows=$movidos.ToArray(); Total=$movidos.Count; TotalMB=[math]::Round($totalBytes/1MB,2)
         Sobrescritos=$sobrescritos; Dirs=$dirs; Problemas=$problemas.Count; DestEmpresa=$destEmpresa; LogPath=$logPath
+        PorEmpresa=$porEmpresa
     }
 }
 
@@ -108,7 +130,7 @@ $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 function New-Label($txt,$x,$y){ $l=New-Object System.Windows.Forms.Label; $l.Text=$txt; $l.AutoSize=$true; $l.Location=New-Object System.Drawing.Point($x,$y); $form.Controls.Add($l); return $l }
 
 # Origem
-New-Label 'Pasta da empresa (origem):' 14 18 | Out-Null
+New-Label 'Origem (1 ou + empresas):' 14 18 | Out-Null
 $txtOrigem = New-Object System.Windows.Forms.TextBox
 $txtOrigem.Location = New-Object System.Drawing.Point(190,15); $txtOrigem.Size = New-Object System.Drawing.Size(660,24); $txtOrigem.Anchor='Top,Left,Right'
 $form.Controls.Add($txtOrigem)
@@ -126,7 +148,7 @@ $btnDestino.Text='Procurar...'; $btnDestino.Location=New-Object System.Drawing.P
 $form.Controls.Add($btnDestino)
 
 # Empresa
-New-Label 'Empresa (pasta destino):' 14 86 | Out-Null
+New-Label 'Pasta no destino:' 14 86 | Out-Null
 $txtEmpresa = New-Object System.Windows.Forms.TextBox
 $txtEmpresa.Location = New-Object System.Drawing.Point(190,83); $txtEmpresa.Size = New-Object System.Drawing.Size(380,24)
 $form.Controls.Add($txtEmpresa)
@@ -136,6 +158,12 @@ $chkExecutar = New-Object System.Windows.Forms.CheckBox
 $chkExecutar.Text='Executar de verdade (MOVER)'; $chkExecutar.AutoSize=$true; $chkExecutar.Location=New-Object System.Drawing.Point(590,85)
 $chkExecutar.ForeColor=[System.Drawing.Color]::FromArgb(176,0,32)
 $form.Controls.Add($chkExecutar)
+
+$chkPorSub = New-Object System.Windows.Forms.CheckBox
+$chkPorSub.Text='Uma pasta por subpasta da origem'; $chkPorSub.AutoSize=$true; $chkPorSub.Location=New-Object System.Drawing.Point(790,85)
+$form.Controls.Add($chkPorSub)
+$tip = New-Object System.Windows.Forms.ToolTip
+$tip.SetToolTip($chkPorSub, "Desmarcado: todos os XML soltos em Destino\Pasta no destino.`nMarcado: cada pasta de 1o nivel da origem vira uma pasta no destino (ex.: origem com varios grupos/empresas).")
 
 New-Label 'Limite teste:' 590 116 | Out-Null
 $numLimite = New-Object System.Windows.Forms.NumericUpDown
@@ -169,20 +197,29 @@ $grid.SelectionMode='FullRowSelect'; $grid.AutoSizeColumnsMode='Fill'; $grid.Bac
 $form.Controls.Add($grid)
 
 # colunas
-$cArq=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cArq.HeaderText='Arquivo'; $cArq.FillWeight=22; $grid.Columns.Add($cArq)|Out-Null
+$cArq=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cArq.HeaderText='Arquivo'; $cArq.FillWeight=20; $grid.Columns.Add($cArq)|Out-Null
+$cEmp=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cEmp.HeaderText='Empresa'; $cEmp.FillWeight=16; $grid.Columns.Add($cEmp)|Out-Null
 $cSob=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cSob.HeaderText='Sobrescrito'; $cSob.FillWeight=10; $grid.Columns.Add($cSob)|Out-Null
-$cOri=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cOri.HeaderText='Origem'; $cOri.FillWeight=38; $grid.Columns.Add($cOri)|Out-Null
-$cDst=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cDst.HeaderText='Destino'; $cDst.FillWeight=30; $grid.Columns.Add($cDst)|Out-Null
+$cOri=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cOri.HeaderText='Origem'; $cOri.FillWeight=32; $grid.Columns.Add($cOri)|Out-Null
+$cDst=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cDst.HeaderText='Destino'; $cDst.FillWeight=26; $grid.Columns.Add($cDst)|Out-Null
 
 # ===========================================================================
 # Estado + helpers
 # ===========================================================================
 $script:ps=$null; $script:handle=$null; $script:rs=$null; $script:inicio=$null; $script:execAtual=$false
 $script:logDir = Join-Path $PSScriptRoot 'logs'
+
+try {
+    $cfgPath = Join-Path $PSScriptRoot 'config.json'
+    if (Test-Path -LiteralPath $cfgPath) {
+        $cfg = Get-Content -LiteralPath $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($cfg.destino) { $txtDestino.Text = [string]$cfg.destino }
+    }
+} catch {}
 $timer = New-Object System.Windows.Forms.Timer; $timer.Interval=300
 
 function Set-Rodando([bool]$on){
-    $btnRodar.Enabled=-not $on; $btnOrigem.Enabled=-not $on; $btnDestino.Enabled=-not $on; $chkExecutar.Enabled=-not $on; $numLimite.Enabled=-not $on
+    $btnRodar.Enabled=-not $on; $btnOrigem.Enabled=-not $on; $btnDestino.Enabled=-not $on; $chkExecutar.Enabled=-not $on; $chkPorSub.Enabled=-not $on; $numLimite.Enabled=-not $on
     if($on){$prog.MarqueeAnimationSpeed=30}else{$prog.MarqueeAnimationSpeed=0}
 }
 function Pick-Folder($tb){
@@ -233,7 +270,7 @@ $btnRodar.Add_Click({
 
     $script:rs=[runspacefactory]::CreateRunspace(); $script:rs.Open()
     $script:ps=[powershell]::Create(); $script:ps.Runspace=$script:rs
-    [void]$script:ps.AddScript($MoveScript).AddArgument($org).AddArgument($dst).AddArgument($emp).AddArgument([bool]$exec).AddArgument([int]$numLimite.Value).AddArgument($script:logDir)
+    [void]$script:ps.AddScript($MoveScript).AddArgument($org).AddArgument($dst).AddArgument($emp).AddArgument([bool]$exec).AddArgument([int]$numLimite.Value).AddArgument($script:logDir).AddArgument([bool]$chkPorSub.Checked)
     $script:handle=$script:ps.BeginInvoke()
     $timer.Start()
   } catch { Set-Rodando $false; Log-Erro $_.Exception }
@@ -254,19 +291,20 @@ $timer.Add_Tick({
     if($null -eq $res){ $lblResumo.Text='Terminou sem resultado.'; return }
 
     $grid.Rows.Clear()
-    foreach($r in $res.Rows){ $i=$grid.Rows.Add($r.Arquivo,$r.Sobrescrito,$r.Origem,$r.Destino); if($r.Sobrescrito -eq 'SIM'){ $grid.Rows[$i].DefaultCellStyle.BackColor=[System.Drawing.Color]::FromArgb(252,228,228) } }
+    foreach($r in $res.Rows){ $i=$grid.Rows.Add($r.Arquivo,$r.Empresa,$r.Sobrescrito,$r.Origem,$r.Destino); if($r.Sobrescrito -eq 'SIM'){ $grid.Rows[$i].DefaultCellStyle.BackColor=[System.Drawing.Color]::FromArgb(252,228,228) } }
     $btnAbrirDest.Tag=$res.DestEmpresa; $btnAbrirDest.Enabled=$script:execAtual
 
     $verbo = if($script:execAtual){'MOVIDOS'}else{'seriam movidos'}
-    $lblResumo.Text=('{0}: {1} XML | {2} MB | sobrescritos {3} | pastas {4} | problemas {5} | {6}s   [log: {7}]' -f `
-        $verbo,$res.Total,$res.TotalMB,$res.Sobrescritos,$res.Dirs,$res.Problemas,$seg,$res.LogPath)
+    $nEmp = if($res.PorEmpresa){ $res.PorEmpresa.Count } else { 0 }
+    $lblResumo.Text=('{0}: {1} XML | empresas {8} | {2} MB | sobrescritos {3} | pastas {4} | problemas {5} | {6}s   [log: {7}]' -f `
+        $verbo,$res.Total,$res.TotalMB,$res.Sobrescritos,$res.Dirs,$res.Problemas,$seg,$res.LogPath,$nEmp)
     if($script:execAtual){ $lblResumo.ForeColor=[System.Drawing.Color]::FromArgb(176,0,32) } else { $lblResumo.ForeColor=[System.Drawing.Color]::FromArgb(0,120,0) }
   } catch { $timer.Stop(); Set-Rodando $false; Log-Erro $_.Exception }
 })
 
 $grid.Add_CellDoubleClick({ param($s,$e)
     if($e.RowIndex -lt 0){return}
-    $o=$grid.Rows[$e.RowIndex].Cells[2].Value  # origem
+    $o=$grid.Rows[$e.RowIndex].Cells[3].Value  # origem
     if($o -and (Test-Path -LiteralPath $o)){ Start-Process explorer.exe ('/select,"{0}"' -f $o) }
 })
 

@@ -12,7 +12,44 @@ DESTINO: E:\XML Organizados\Agricola Ferrari\nota1.xml
          E:\XML Organizados\Agricola Ferrari\nota2.xml   (tudo no mesmo nivel)
 ```
 
-**Status:** v1. PowerShell. Processa **um cliente por vez**.
+**Status:** v3. PowerShell.
+
+## Como fica o destino (v3)
+
+**Padrão:** todos os XML da origem, de qualquer subpasta, vão **soltos** para
+`<destino>\<Pasta no destino>`. Não cria subpastas.
+
+```
+ORIGEM:  PERFETTO - GRUPO\PDC COMERCIO\TRABALHOS\...\a.xml
+         PERFETTO - GRUPO\PERFETTO ALIMENTOS\ARQUIVOS DIGITAIS\...\b.xml
+DESTINO: <destino>\PERFETTO - GRUPO\a.xml
+         <destino>\PERFETTO - GRUPO\b.xml
+```
+
+**Opção "Uma pasta por subpasta da origem"** (`-UmaPastaPorSubpasta` no script):
+para quando a origem tem vários grupos/empresas. Cada pasta de **1º nível** da
+origem vira uma pasta no destino, com tudo solto dentro.
+
+```
+ORIGEM:  TESTE DOS XML DE PASTAS\PERFETTO - GRUPO\PDC COMERCIO\...\a.xml
+         TESTE DOS XML DE PASTAS\ORDETECH\ARQUIVOS DIGITAIS\...\c.xml
+DESTINO: <destino>\PERFETTO - GRUPO\a.xml
+         <destino>\ORDETECH\c.xml
+```
+
+O log CSV e a janela têm a coluna **Empresa** (a pasta de destino de cada XML).
+
+### Juntar o que já ficou em subpastas
+
+`Juntar subpastas.bat` → escolha a pasta (ex.: `PERFETTO - GRUPO`), confira a
+simulação e responda **S**. Move os XML das subpastas para a pasta escolhida e
+apaga as subpastas que ficarem vazias. Gera `logs\juntar_*.csv`.
+
+### Reorganizar o que a v1 misturou numa pasta só
+
+`Reorganizar por empresa.bat` → escolha o log `mover_..._executado_....csv`
+da rodada, confira a simulação e responda **S**. Separa pela pasta de 1º nível
+da origem. Gera `logs\reorganizar_*.csv`.
 
 ## ⚠️ Importante: isto MOVE (recorta)
 
@@ -44,6 +81,7 @@ Os arquivos **saem da origem**. É difícil desfazer. Por segurança:
 - `-Executar` — sem ela = simulação; com ela = move de verdade.
 - `-LimiteTeste N` — processa só os N primeiros XML (para testar). 0 = todos.
 - `-LogDir` — pasta dos logs (padrão `.\logs`).
+- `-UmaPastaPorSubpasta` — uma pasta no destino para cada pasta de 1º nível da origem.
 
 ## Segurança embutida
 
