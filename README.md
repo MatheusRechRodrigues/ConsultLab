@@ -29,6 +29,9 @@ ConsultLab/
   modelos equivalentes ao Glacier.
 - **Mapa de Endereços** — levantamento de endereços de empresas por categoria
   (Cascavel-PR) e piloto de concessionárias, para campanhas e etiquetas.
+- **Wi-Fi Mesh — Monitoramento de Presença** — como medir presença,
+  ocupação e fluxo de pessoas com 3 Ubiquiti U7 Lite (UniFi), limites de
+  precisão e cuidados de LGPD.
 
 ## Regras
 
