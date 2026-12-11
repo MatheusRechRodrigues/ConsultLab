@@ -1,0 +1,54 @@
+name: "Mesh U7 Lite - Parte 1: ambiente e posição dos APs"
+description: "Responder pelo celular as perguntas do estudo de Wi-Fi mesh (ambiente e posição dos APs)."
+title: "[Mesh] Parte 1: ambiente e posição dos APs"
+labels: ["mesh"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Parte 1: ambiente e posição dos APs**\n\nResponda com suas palavras, curto mesmo. Pode deixar em branco o que ainda não souber e voltar depois editando a issue.\n\nPerguntas com dicas e estudo: [abrir](https://github.com/MatheusRechRodrigues/ConsultLab/blob/main/Pesquisas/2026-12%20Wi-Fi%20Mesh%20Presen%C3%A7a/Perguntas%20-%20responder%20pelo%20celular.md)"
+  - type: markdown
+    attributes:
+      value: "### O ambiente"
+  - type: textarea
+    id: q1
+    attributes:
+      label: "1. Qual é a área total (m²) e quantos andares/salas o espaço tem?"
+      description: "💡 Cada U7 Lite cobre ~115 m² em campo aberto. Divida a área por 115 e compare com 3. Sobra ou falta AP?"
+  - type: textarea
+    id: q2
+    attributes:
+      label: "2. Quais paredes são de alvenaria, concreto, drywall ou vidro? Tem divisória metálica, elevador, câmara fria ou estoque com prateleira de metal?"
+      description: "💡 Concreto e metal \"comem\" o 5 GHz. Desenhe a planta e marque essas barreiras."
+  - type: textarea
+    id: q3
+    attributes:
+      label: "3. Quais são as zonas que interessam monitorar (recepção, escritório, estoque, sala de reunião...)?"
+      description: "💡 Com 3 APs você tem no máximo 3 zonas confiáveis. Se a resposta tiver 6 zonas, como você agruparia?"
+  - type: textarea
+    id: q4
+    attributes:
+      label: "4. Onde as pessoas ficam paradas e por onde elas passam?"
+      description: "💡 Zona de permanência (mesa) é diferente de corredor (passagem). Isso muda onde o AP deve ficar."
+  - type: markdown
+    attributes:
+      value: "### Posicionamento dos 3 U7 Lite"
+  - type: textarea
+    id: q5
+    attributes:
+      label: "5. Onde você colocaria cada AP na planta? Teto ou parede?"
+      description: "💡 O U7 Lite é feito para teto, irradiando para baixo. No centro de cada zona é melhor que no canto da sala."
+  - type: textarea
+    id: q6
+    attributes:
+      label: "6. Qual a distância entre os APs? Eles se \"enxergam\" com sinal de pelo menos -65 dBm?"
+      description: "💡 Se for mesh sem cabo, o AP filho precisa de um bom sinal do AP pai. Se estiver longe demais, o mesh fica lento."
+  - type: textarea
+    id: q7
+    attributes:
+      label: "7. Se um AP cair, as zonas vizinhas cobrem o buraco?"
+      description: "💡 Pense em sobreposição de ~15 a 20% entre as áreas de cobertura."
+  - type: textarea
+    id: q8
+    attributes:
+      label: "8. Tem tomada/ponto de rede no teto onde você quer colocar cada AP?"
+      description: "💡 O U7 Lite é PoE. Sem cabo de rede até ele, você precisa de injetor PoE + tomada, ou de mesh sem fio."

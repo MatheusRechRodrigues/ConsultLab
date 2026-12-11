@@ -1,0 +1,61 @@
+name: "Mesh U7 Lite - Parte 4: LGPD e quebra-cabeças"
+description: "Responder pelo celular as perguntas do estudo de Wi-Fi mesh (LGPD e quebra-cabeças)."
+title: "[Mesh] Parte 4: LGPD e quebra-cabeças"
+labels: ["mesh"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Parte 4: LGPD e quebra-cabeças**\n\nResponda com suas palavras, curto mesmo. Pode deixar em branco o que ainda não souber e voltar depois editando a issue.\n\nPerguntas com dicas e estudo: [abrir](https://github.com/MatheusRechRodrigues/ConsultLab/blob/main/Pesquisas/2026-12%20Wi-Fi%20Mesh%20Presen%C3%A7a/Perguntas%20-%20responder%20pelo%20celular.md)"
+  - type: markdown
+    attributes:
+      value: "### LGPD e pessoas"
+  - type: textarea
+    id: q26
+    attributes:
+      label: "26. Qual base legal você usaria (seção 7.1) e por quê?"
+  - type: textarea
+    id: q27
+    attributes:
+      label: "27. Quem vai ter acesso ao painel? O gestor vê nomes ou só números?"
+  - type: textarea
+    id: q28
+    attributes:
+      label: "28. Como os funcionários vão ser avisados? E os visitantes da rede de convidados?"
+      description: "💡 Política interna + aviso no portal de acesso + placa na recepção."
+  - type: textarea
+    id: q29
+    attributes:
+      label: "29. Se um funcionário pedir \"quero ver tudo o que vocês têm sobre mim\", você consegue tirar esse relatório?"
+  - type: textarea
+    id: q30
+    attributes:
+      label: "30. O que você NÃO vai fazer com esses dados?"
+      description: "(Ex.: avaliar produtividade, punir atraso só pelo Wi-Fi.)"
+  - type: markdown
+    attributes:
+      value: "### Quebra-cabeças (para treinar o raciocínio)"
+  - type: textarea
+    id: puzzle-a
+    attributes:
+      label: "Quebra-cabeça A"
+      description: "O escritório tem 30 × 12 m. Desenhe onde ficam os 3 APs para ter 3 zonas de 10 × 12 m. Qual a distância entre o AP do meio e os das pontas? Com mesh sem fio, isso funciona?"
+  - type: textarea
+    id: puzzle-b
+    attributes:
+      label: "Quebra-cabeça B"
+      description: "Um funcionário aparece no AP da recepção às 8h02, some às 8h40 e volta às 8h47 no AP do escritório. Ele saiu da empresa ou o celular dormiu? Que regra você criaria para decidir?"
+  - type: textarea
+    id: puzzle-c
+    attributes:
+      label: "Quebra-cabeça C"
+      description: "O painel mostra 45 aparelhos conectados, mas só há 30 pessoas. Liste pelo menos 3 explicações possíveis e como verificar cada uma."
+  - type: textarea
+    id: puzzle-d
+    attributes:
+      label: "Quebra-cabeça D"
+      description: "O AP do estoque quase não tem clientes, mas você sabe que tem gente trabalhando lá. O que pode estar acontecendo (pense em potência, barreiras, sticky client, celular no armário)?"
+  - type: textarea
+    id: puzzle-e
+    attributes:
+      label: "Quebra-cabeça E"
+      description: "Um visitante conectado à rede de convidados aparece na zona do escritório. Ele está mesmo lá, ou o celular grudou num AP mais distante? Como você confirmaria sem câmera?"
