@@ -1,0 +1,58 @@
+name: "Mesh U7 Lite - Parte 3: teste de roaming e dados"
+description: "Responder pelo celular as perguntas do estudo de Wi-Fi mesh (teste de roaming e dados)."
+title: "[Mesh] Parte 3: teste de roaming e dados"
+labels: ["mesh"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Parte 3: teste de roaming e dados**\n\nResponda com suas palavras, curto mesmo. Pode deixar em branco o que ainda não souber e voltar depois editando a issue.\n\nPerguntas com dicas e estudo: [abrir](https://github.com/MatheusRechRodrigues/ConsultLab/blob/main/Pesquisas/2026-12%20Wi-Fi%20Mesh%20Presen%C3%A7a/Perguntas%20-%20responder%20pelo%20celular.md)"
+  - type: markdown
+    attributes:
+      value: "### Roaming e zonas (teste prático)"
+  - type: textarea
+    id: q17
+    attributes:
+      label: "17. Ande com o celular de uma ponta à outra. Em que ponto ele troca de AP? É o ponto que você esperava?"
+      description: "💡 Veja no UniFi, em Clientes > histórico do aparelho. Anote onde aconteceu cada troca."
+  - type: textarea
+    id: q18
+    attributes:
+      label: "18. Parado no meio de cada zona, qual é o sinal (dBm) do celular no AP daquela zona?"
+      description: "💡 -50 a -65 dBm é ótimo; abaixo de -75 dBm a zona está mal coberta."
+  - type: textarea
+    id: q19
+    attributes:
+      label: "19. Um iPhone e um Android se comportam igual no mesmo lugar?"
+      description: "💡 Cada fabricante decide de um jeito quando trocar de AP. Teste os dois."
+  - type: textarea
+    id: q20
+    attributes:
+      label: "20. Celular com tela desligada por 15 minutos continua aparecendo como conectado?"
+      description: "💡 Isso define o tempo de tolerância antes de marcar \"saiu\" (a seção 5 sugere 10 min)."
+  - type: markdown
+    attributes:
+      value: "### Coleta e uso dos dados"
+  - type: textarea
+    id: q21
+    attributes:
+      label: "21. Qual é a pergunta de negócio que o monitoramento responde?"
+      description: "(Ex.: \"quantas pessoas no escritório por hora\", \"a sala de reunião é usada?\", \"evacuação: quem está no prédio?\")\n\n💡 Se não der para responder em uma frase, a coleta vai crescer sem foco, e isso também é problema de LGPD."
+  - type: textarea
+    id: q22
+    attributes:
+      label: "22. Você precisa saber QUEM está, ou só QUANTOS?"
+      description: "💡 \"quantos\" permite dados agregados e anônimos, que são muito mais simples na LGPD."
+  - type: textarea
+    id: q23
+    attributes:
+      label: "23. Home Assistant ou script Python? Onde vai rodar e quem mantém?"
+      description: "💡 Home Assistant é mais rápido para começar; o script dá mais controle sobre o que é guardado."
+  - type: textarea
+    id: q24
+    attributes:
+      label: "24. De quanto em quanto tempo coletar, e por quanto tempo guardar os dados brutos?"
+      description: "💡 60 s × 3 APs × 30 pessoas × 10 h por dia dá quantas linhas por mês? Calcule e decida a retenção."
+  - type: textarea
+    id: q25
+    attributes:
+      label: "25. Como você vai ligar aparelho → pessoa (cadastro), e o que fazer com quem tem 2 aparelhos?"

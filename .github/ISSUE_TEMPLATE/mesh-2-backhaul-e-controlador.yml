@@ -1,0 +1,54 @@
+name: "Mesh U7 Lite - Parte 2: cabos, mesh e configuração"
+description: "Responder pelo celular as perguntas do estudo de Wi-Fi mesh (cabos, mesh e configuração)."
+title: "[Mesh] Parte 2: cabos, mesh e configuração"
+labels: ["mesh"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Parte 2: cabos, mesh e configuração**\n\nResponda com suas palavras, curto mesmo. Pode deixar em branco o que ainda não souber e voltar depois editando a issue.\n\nPerguntas com dicas e estudo: [abrir](https://github.com/MatheusRechRodrigues/ConsultLab/blob/main/Pesquisas/2026-12%20Wi-Fi%20Mesh%20Presen%C3%A7a/Perguntas%20-%20responder%20pelo%20celular.md)"
+  - type: markdown
+    attributes:
+      value: "### Backhaul (como os APs se ligam)"
+  - type: textarea
+    id: q9
+    attributes:
+      label: "9. Os 3 APs vão ser cabeados (wired backhaul) ou só o primeiro, com os outros 2 em mesh sem fio?"
+      description: "💡 No mesh sem fio, o AP filho usa parte do rádio de 5 GHz para falar com o pai, e a velocidade cai pela metade ou mais. Cabeado é sempre melhor."
+  - type: textarea
+    id: q10
+    attributes:
+      label: "10. Qual switch PoE vai alimentar os APs? Ele entrega PoE (802.3af/at) e tem porta 2,5 GbE?"
+      description: "💡 Cada U7 Lite consome até 13 W. Some os 3 e compare com o orçamento PoE do switch."
+  - type: textarea
+    id: q11
+    attributes:
+      label: "11. Se for mesh sem fio, qual AP é o pai e quais são os filhos? Algum filho fica a dois saltos?"
+      description: "💡 Cada salto a mais derruba de novo a velocidade. Desenhe a árvore: roteador → AP1 → AP2 → AP3 é pior que AP1 → AP2 e AP1 → AP3."
+  - type: markdown
+    attributes:
+      value: "### Controlador e configuração do UniFi"
+  - type: textarea
+    id: q12
+    attributes:
+      label: "12. Onde vai rodar o UniFi Network: Cloud Gateway (UCG/UDM), Cloud Key ou software num PC?"
+      description: "💡 Os APs funcionam sem o controlador ligado, mas a coleta de presença precisa dele ligado 24h."
+  - type: textarea
+    id: q13
+    attributes:
+      label: "13. Quantos SSIDs você vai criar (funcionários, visitantes, IoT)? Qual segurança em cada um (WPA2/WPA3, Enterprise, PPSK)?"
+      description: "💡 Com PPSK ou Enterprise cada pessoa tem sua senha, então dá para ligar a conexão à pessoa mesmo com MAC aleatório."
+  - type: textarea
+    id: q14
+    attributes:
+      label: "14. Vai ligar 802.11r (Fast Roaming), 802.11k/v e \"Minimum RSSI\"? Por quê?"
+      description: "💡 11k/v ajudam o celular a trocar para o AP certo (melhora as zonas). O 11r pode deixar a pessoa \"presente\" depois que ela sai (seção 3.3)."
+  - type: textarea
+    id: q15
+    attributes:
+      label: "15. Que potência de transmissão você vai usar em cada AP (alta, média, baixa)?"
+      description: "💡 Potência alta parece melhor, mas faz o celular grudar num AP longe e mistura as zonas. Para presença, média ou baixa costuma funcionar melhor."
+  - type: textarea
+    id: q16
+    attributes:
+      label: "16. Quais canais em 5 GHz e 2,4 GHz? Os 3 APs vão usar canais diferentes?"
+      description: "💡 No 2,4 GHz só os canais 1, 6 e 11 não se sobrepõem. Três APs, três canais: encaixa?"
