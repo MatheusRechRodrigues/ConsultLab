@@ -1,5 +1,2 @@
-# config com caminhos reais da rede/discos
-config.json
-
 # logs de execucao (contem caminhos reais)
 logs/

@@ -209,13 +209,6 @@ $cDst=New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $cDst.HeaderTex
 $script:ps=$null; $script:handle=$null; $script:rs=$null; $script:inicio=$null; $script:execAtual=$false
 $script:logDir = Join-Path $PSScriptRoot 'logs'
 
-try {
-    $cfgPath = Join-Path $PSScriptRoot 'config.json'
-    if (Test-Path -LiteralPath $cfgPath) {
-        $cfg = Get-Content -LiteralPath $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($cfg.destino) { $txtDestino.Text = [string]$cfg.destino }
-    }
-} catch {}
 $timer = New-Object System.Windows.Forms.Timer; $timer.Interval=300
 
 function Set-Rodando([bool]$on){
