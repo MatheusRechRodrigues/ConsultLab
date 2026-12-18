@@ -1,0 +1,9 @@
+# compilacao do Rust
+/target
+
+# copias locais de dados reais (enderecos, config do usuario): nunca vao para o git
+/casos/
+
+# saidas da referencia C# e das comparacoes (PNG, PDF, JSONL gerados)
+/ref/bin/
+/comparar/
